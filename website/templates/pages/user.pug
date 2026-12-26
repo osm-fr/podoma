@@ -21,9 +21,9 @@ block content
 			img#user-pic.img-thumbnail.d-none(src="" alt="" style="max-width: 64px; max-height: 64px")
 			div.ms-3
 				h2.mb-0= username
-				a(href=`${CONFIG.OSM_URL}/user/${username}` target="_blank")= __("OpenStreetMap profile")
+				a(href=`${CONFIG.OSM_URL}/user/${encodeURIComponent(username)}` target="_blank")= __("OpenStreetMap profile")
 				| &nbsp;-&nbsp;
-				a(href=`${CONFIG.OSM_URL}/message/new/${username}` target="_blank")= __("Contact")
+				a(href=`${CONFIG.OSM_URL}/message/new/${encodeURIComponent(username)}` target="_blank")= __("Contact")
 
 		//- Contribution statistics
 		div.row.mb-4.g-0

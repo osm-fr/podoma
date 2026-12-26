@@ -467,7 +467,7 @@ app.get("/projects/:name/stats", (req, res) => {
         ])
         .then((results) => ({
           leaderboard: results.rows.map(r => {
-            r.username = r.username.replace("%20%", " ");
+            r.username = r.username.replaceAll("%20%", " ");
             return r;
           }),
         })),
@@ -808,7 +808,7 @@ app.get("/users/:name", (req, res) => {
   // Find user in database
   pool
     .query(`SELECT userid FROM pdm_user_names WHERE username = $1`, [
-      req.params.name.replace(" ", "%20%"),
+      req.params.name.replaceAll(" ", "%20%"),
     ])
     .then((res1) => {
       if (res1.rows.length === 1) {
@@ -830,7 +830,7 @@ app.get("/users/:name", (req, res) => {
           .then((res2) => {
             res.render("pages/user", {
               CONFIG,
-              username: req.params.name,
+              username: req.params.name.replaceAll("%20%", " "),
               userid,
               badges: getBadgesDetails(projects, res2.rows),
             });
