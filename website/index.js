@@ -467,7 +467,7 @@ app.get("/projects/:name/stats", (req, res) => {
         ])
         .then((results) => ({
           leaderboard: results.rows.map(r => {
-            r.username = r.username.replace("%20%", " ");
+            r.username = r.username.replaceAll("%20%", " ");
             return r;
           }),
         })),
@@ -805,11 +805,14 @@ app.get("/users/:name", (req, res) => {
     return res.redirect("/error/404");
   }
 
-  // Find user in database
+  const normalizedUsername = req.params.name.replaceAll("%20%", " ");
+
+  // Find user in database (supports both OPL "%20%"-encoded and plain-space names)
   pool
-    .query(`SELECT userid FROM pdm_user_names WHERE username = $1`, [
-      req.params.name.replace(" ", "%20%"),
-    ])
+    .query(
+      `SELECT userid FROM pdm_user_names WHERE username = $1 OR username = $2`,
+      [normalizedUsername, normalizedUsername.replaceAll(" ", "%20%")],
+    )
     .then((res1) => {
       if (res1.rows.length === 1) {
         const userid = res1.rows[0].userid;
@@ -830,7 +833,7 @@ app.get("/users/:name", (req, res) => {
           .then((res2) => {
             res.render("pages/user", {
               CONFIG,
-              username: req.params.name,
+              username: normalizedUsername,
               userid,
               badges: getBadgesDetails(projects, res2.rows),
             });
