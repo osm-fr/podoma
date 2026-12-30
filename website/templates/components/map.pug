@@ -21,7 +21,7 @@ div#edit-feature-location.alert.alert-primary.map-alert.d-none
 script(type="module").
 	import * as maplibregl from "/lib/maplibre-gl/maplibre-gl.mjs";
 
-	const hashParams = new URLSearchParams(window.location.hash);
+	const hashParams = new URLSearchParams(window.location.hash.slice(1));
 	const listOfSources = !{JSON.stringify(pdmSources)};
 
 	// Map init
@@ -82,9 +82,16 @@ script(type="module").
 	}
 
 	// Geolocate
-	const geoloc = new maplibregl.GeolocateControl({ trackUserLocation: true, positionOptions: { enableHighAccuracy: true } });
+	const locateOnLoad = !hashParams.has("map");
+	const geoloc = new maplibregl.GeolocateControl({
+		trackUserLocation: true,
+		positionOptions: { enableHighAccuracy: true },
+		zoomToUserAccuracy: locateOnLoad
+	});
 	map.addControl(geoloc);
-	if(!hashParams.has("map")) {
+	if(locateOnLoad) {
+		// Fit the first location only. Keep the chosen scale on later fixes and recentres.
+		geoloc.once("geolocate", () => { geoloc.options.zoomToUserAccuracy = false; });
 		map.on("load", () => geoloc.trigger());
 	}
 
